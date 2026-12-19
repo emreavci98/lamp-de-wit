@@ -24,6 +24,14 @@ section{padding:7rem 4vw}
 .center{text-align:center}
 .mute{color:var(--mute)}
 
+/* voordelenbalk */
+.usp-bar{--per:1;background:var(--ink);color:#1a1713;overflow:hidden}
+.usp-track{display:flex;width:100%;will-change:transform}
+.usp-item{flex:0 0 calc(100% / var(--per));display:flex;align-items:center;justify-content:center;gap:.7rem;padding:.85rem 1rem;font-size:.82rem;letter-spacing:.04em;line-height:1.4;text-align:center}
+.usp-item svg{width:1rem;height:1rem;flex:none;stroke:#8a6a2c;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.usp-item:hover{color:#6b5120}
+@media(min-width:900px){.usp-bar{--per:3}}
+
 /* topbalk */
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.7rem 4vw;font-size:.66rem;letter-spacing:.25em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
 .topbar ul{display:flex;gap:1.8rem}
@@ -150,10 +158,17 @@ footer a:hover{color:var(--gold)}
  section{padding:5rem 6vw}
 }
 @media(max-width:560px){.tiles,.rooms,.posts,.gallery,.usps,.fcols{grid-template-columns:1fr}.topbar ul{gap:1rem}}
-@media(prefers-reduced-motion:reduce){.hero-wrap::before{animation:none}.rv{transition:none;opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.usp-track{flex-wrap:wrap}.usp-item{flex:1 1 16rem}.hero-wrap::before{animation:none}.rv{transition:none;opacity:1;transform:none}}
 </style>
 </head>
 <body>
+
+<!-- Voordelenbalk: schuift elke 4 seconden -->
+<div class="usp-bar" aria-label="Voordelen"><div class="usp-track">
+ <a class="usp-item" href="#showrooms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Vrijblijvend prijs opvragen</a>
+ <a class="usp-item" href="#footer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>30 dagen bedenktijd &amp; Betaal achteraf met Klarna</a>
+ <a class="usp-item" href="#showrooms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Tel: ma - do tot 18:00, vr &amp; za tot 15:00</a>
+</div></div>
 
 <!-- Topbalk -->
 <div class="topbar">
@@ -308,6 +323,22 @@ footer a:hover{color:var(--gold)}
 <script>
 const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('in')),{threshold:.12});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+(function(){
+ const bar=document.querySelector('.usp-bar'); if(!bar) return;
+ const track=bar.querySelector('.usp-track');
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+ const orig=[...track.children], N=orig.length;
+ orig.forEach(el=>{const c=el.cloneNode(true);c.setAttribute('aria-hidden','true');c.tabIndex=-1;track.appendChild(c)});
+ const per=()=>matchMedia('(min-width:900px)').matches?3:1;
+ let i=0,paused=false;
+ const reset=()=>{track.style.transition='none';i=0;track.style.transform='translateX(0)';void track.offsetWidth};
+ const step=()=>{i++;track.style.transition='transform .9s cubic-bezier(.65,0,.35,1)';track.style.transform='translateX(-'+(i*100/per())+'%)'};
+ track.addEventListener('transitionend',()=>{if(i>=N)reset()});
+ addEventListener('resize',reset);
+ bar.addEventListener('mouseenter',()=>paused=true);bar.addEventListener('mouseleave',()=>paused=false);
+ bar.addEventListener('focusin',()=>paused=true);bar.addEventListener('focusout',()=>paused=false);
+ setInterval(()=>{if(!paused&&!document.hidden)step()},4000);
+})();
 const b=document.querySelector('.burger'),n=document.getElementById('nav');
 b.addEventListener('click',()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 n.addEventListener('click',e=>{if(e.target.tagName==='A')n.classList.remove('open')});
